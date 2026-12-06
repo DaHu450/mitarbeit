@@ -278,12 +278,12 @@ function renderList(){
   return `${banners()}<div class="card">
   <div class="bar"><h2 style="margin:0">${esc(c.name)}</h2><span class="spacer"></span>
     <select class="inp" id="listSort" style="width:auto"><option value="name" ${listSort==='name'?'selected':''}>nach Name</option><option value="avg" ${listSort==='avg'?'selected':''}>nach Schnitt</option><option value="count" ${listSort==='count'?'selected':''}>nach Anzahl Noten</option></select>
-    <button class="btn" data-act="dlCsv">Als Excel-Tabelle (CSV)</button></div>
+    <button class="btn" data-act="dlCsv">Tabelle exportieren (CSV)</button></div>
   <p class="muted">${lessons} Stunden mit Noten · Klassenschnitt ${fmtAvg(all)} · Zeile antippen für Details</p>
-  <div style="overflow-x:auto"><table><thead><tr><th>Schüler</th><th>Letzte Noten</th><th>Anzahl</th><th>Ø</th></tr></thead><tbody>
+  <div style="overflow-x:auto"><table><thead><tr><th>Schüler</th><th>Alle Noten (alt → neu)</th><th>Anzahl</th><th>Ø</th></tr></thead><tbody>
   ${st.map(s=>{const h=gradesOfStu(c,s.id);const a=avgOf(c,s.id);return `<tr class="click" data-act="details" data-sid="${s.id}">
     <td><div class="who">${avatar(s,38)}<span>${esc(s.last)}${s.last&&s.first?', ':''}${esc(s.first)}</span></div></td>
-    <td><div class="chips">${h.slice(0,10).map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div></td>
+    <td><div class="chips">${h.slice().reverse().map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div></td>
     <td>${h.filter(x=>isNum(x.g)).length}</td>
     <td><span class="avgBadge" style="background:${avgColor(a)}">${fmtAvg(a)}</span></td></tr>`}).join('')}
   </tbody></table></div></div>`;
@@ -324,7 +324,7 @@ function openGrade(sid){
   openSheet(`<div class="shHead">${avatar(s,64)}<div><div class="shName">${esc(fullName(s))}</div><div class="muted">Ø ${fmtAvg(a)} · ${h.filter(x=>isNum(x.g)).length} Noten · ${curDate===todayStr()?'heute':dLong(curDate)}</div></div><button class="x" data-act="close" aria-label="Schließen">✕</button></div>
   <div class="gbtns">${[1,2,3,4,5,6].map(g=>`<button class="gbtn${cur===g?' on':''}" style="background:${GC[g]}" data-act="grade" data-sid="${sid}" data-g="${g}">${g}</button>`).join('')}<button class="gbtn absent${cur==='F'?' on':''}" data-act="grade" data-sid="${sid}" data-g="F">Fehlt</button><button class="gbtn absent nb${cur==='NB'?' on':''}" data-act="grade" data-sid="${sid}" data-g="NB">Nicht bewertbar</button></div>
   <div class="row">${cur?`<button class="btn ghost" data-act="clearGrade" data-sid="${sid}">Note von ${curDate===todayStr()?'heute':dShort(curDate)} löschen</button>`:''}<button class="btn ghost" data-act="details" data-sid="${sid}">Alle Noten / Foto</button></div>
-  ${h.length?`<div class="hist">${h.slice(0,14).map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div>`:''}`);
+  ${h.length?`<div class="hist">${h.slice().reverse().map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div>`:''}`);
 }
 function openDetails(sid){
   const c=cls(),s=stu(sid);if(!s)return;
