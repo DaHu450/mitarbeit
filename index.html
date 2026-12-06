@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mitarbeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mitarbeitsnoten</title>
+<style>
+:root{--navy:#1F3A5F;--green:#3C7A4E;--bg:#F3F5F8;--card:#fff;--line:#D4DBE4;--muted:#667385;--text:#18222E;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:10}
+.brand{font-weight:800;letter-spacing:.3px;font-size:18px;margin-right:4px}
+header select,header input{background:#fff;color:var(--text);border:none;border-radius:10px;padding:9px 10px;min-height:42px;font-size:16px}
+header select{max-width:46vw;font-weight:600}
+#saveBtn{border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700}
+#saveBtn.due{background:#E8A33D;border-color:#E8A33D;color:#1c2733}
+nav{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.12);padding:4px;border-radius:12px}
+nav button{background:none;border:none;color:#fff;padding:8px 14px;border-radius:9px;min-height:38px;font-weight:600;opacity:.85}
+nav button.on{background:#fff;color:var(--navy);opacity:1}
+main{padding:14px;max-width:1400px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.bar .spacer{flex:1}
+.info{color:var(--muted);font-size:15px}
+.info b{color:var(--text)}
+.btn{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:11px;padding:9px 14px;min-height:44px;font-weight:600}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--text)}
+.btn.danger{border-color:#B6413A;color:#B6413A}
+.btn.danger.armed{background:#B6413A;color:#fff}
+.btn.small{min-height:36px;padding:5px 10px;font-size:14px}
+.banner{border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.banner.warn{background:#FFF4DC;border:1px solid #E8C46A}
+.banner.err{background:#FBE5E3;border:1px solid #D88A84}
+.banner.date{background:#E4EEF8;border:1px solid #9DB6D3}
+.banner .spacer{flex:1}
+.board{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.front{background:var(--navy);color:#fff;text-align:center;border-radius:10px;padding:6px;font-size:13px;font-weight:600;letter-spacing:.5px;margin:4px auto;width:50%}
+.grid{display:grid;gap:10px;margin:12px 0}
+.seat{position:relative;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px 8px;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:2px;user-select:none;-webkit-user-select:none;text-align:center;min-width:0}
+.seat.empty{background:#FAFBFC;border:2px dashed #DCE2EA}
+.seat.done{border-color:#B9CDBF;background:#F6FAF7}
+.seat.sel{outline:4px solid var(--green);outline-offset:1px}
+.seat.target{border-color:var(--green);border-style:dashed}
+.av{border-radius:50%;background:#E2E8F0;color:var(--navy);display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-weight:700;font-size:15px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;margin-top:4px}
+.sub{font-size:12px;color:var(--muted);line-height:1.1}
+.avg{font-size:12px;color:var(--muted);margin-top:2px}
+.today{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tray{margin-top:14px}
+.tray h3{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.trayList{display:flex;flex-wrap:wrap;gap:8px}
+.chipStu{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:30px;padding:4px 12px 4px 4px;min-height:44px}
+.chipStu.sel{outline:4px solid var(--green)}
+.edittools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700}
+.stepper span{min-width:22px;text-align:center;font-weight:700}
+.hint{font-size:14px;color:var(--muted);margin:0 0 10px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(15,25,40,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.open{display:flex}
+.panel{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 24px;box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+@media (min-width:700px){.overlay{align-items:center}.panel{border-radius:20px}}
+.shHead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.shName{font-size:21px;font-weight:800}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:none;background:#EEF1F5;font-size:18px;flex:none}
+.gbtns{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.gbtn{height:86px;font-size:38px;font-weight:800;border-radius:16px;border:none;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.gbtn.absent{grid-column:span 3;height:58px;font-size:20px;background:#8A94A3}
+.gbtn.nb{background:#5E6B7D}
+.gbtn.on{outline:5px solid var(--navy);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.gchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;border-radius:9px;color:#fff;font-weight:800;padding:3px 6px;line-height:1.1}
+.gchip small{font-weight:500;font-size:10px;opacity:.95}
+.muted{color:var(--muted)}
+/* list */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:19px;color:var(--navy)}
+.card p{margin:6px 0 10px;line-height:1.45}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #EAEEF3;vertical-align:middle}
+tr.click{cursor:pointer}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.avgBadge{display:inline-block;min-width:54px;text-align:center;border-radius:9px;padding:5px 8px;font-weight:800;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;flex:1;min-width:160px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.field input,textarea,.inp{border:2px solid var(--line);border-radius:10px;padding:10px;min-height:44px;background:#fff;width:100%}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.clsRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EAEEF3;flex-wrap:wrap}
+.clsRow input{flex:1;min-width:150px}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:100px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#18222E;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transition:transform .2s;z-index:60;font-weight:600;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast button{background:#fff;color:#18222E;border:none;border-radius:9px;padding:8px 12px;font-weight:700;min-height:38px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.gl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #EAEEF3}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Mitarbeit</div>
+  <button id="saveBtn" data-act="dlJson">Sichern</button>
+  <select id="classSel" aria-label="Klasse"></select>
+  <input type="date" id="dateIn" aria-label="Datum">
+  <nav>
+    <button data-act="view" data-v="plan">Sitzplan</button>
+    <button data-act="view" data-v="list">Übersicht</button>
+    <button data-act="view" data-v="settings">Klassen &amp; Daten</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div class="overlay" id="sheet"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button data-act="undo" id="undoBtn">Rückgängig</button></div>
+
+<script>
+(function(){
+'use strict';
+const KEY='mitarbeit_v1';
+const GC={1:'#3C7A4E',2:'#78A055',3:'#C29A1E',4:'#D57A2A',5:'#C0523F',6:'#8A2C27',F:'#8A94A3',NB:'#5E6B7D'};
+const glab=g=>g==='NB'?'nb':g;
+const isNum=g=>typeof g==='number';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>fmtD(new Date());
+const dShort=s=>{const [y,m,d]=s.split('-');return d+'.'+m+'.'};
+const dLong=s=>{const [y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const fmtAvg=a=>a==null?'–':a.toFixed(2).replace('.',',');
+const avgColor=a=>a==null?'#9AA5B4':GC[Math.min(6,Math.max(1,Math.round(a)))];
+
+let storageOk=true, dl=null;
+let view='plan', editMode=false, sel=null, curDate=todayStr(), undoFn=null, toastT=null, pendingImport=null;
+
+/* ---------- storage ---------- */
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+function save(keep){if(!keep)S.lastChange=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
+function demo(){
+  const names=[['Ahmeti','Elif'],['Bauer','Jonas'],['Celik','Mert'],['Dietrich','Lena'],['Engel','Paul'],['Fischer','Mia'],['Gärtner','Noah'],['Hoffmann','Lea'],['Ivanova','Sofia'],['Jung','Ben'],['Keller','Emma'],['Lang','Luca'],['Meyer','Hannah'],['Nowak','Tim'],['Özdemir','Aylin'],['Peters','Finn']];
+  const students=names.map(([l,f])=>({id:uid(),last:l,first:f,photo:''}));
+  const c={id:uid(),name:'Beispielklasse (Demo)',rows:4,cols:6,frontBottom:true,students,seats:{},grades:[]};
+  let i=0;for(let r=0;r<4;r++)for(let k=0;k<6;k++){if(i<students.length)c.seats[r+'-'+k]=students[i++].id}
+  const pat=[2,3,2,1,4,3,2,5,3,2,1,3];
+  [-14,-9,-7,-2].forEach((off,j)=>{const d=new Date();d.setDate(d.getDate()+off);const ds=fmtD(d);
+    students.forEach((s,k)=>{if((k+j)%5!==0)c.grades.push({sid:s.id,d:ds,g:pat[(k*5+j*3)%pat.length]})})});
+  return c;
+}
+let S=load();const fresh=!S||!Array.isArray(S.classes);
+if(!S||!Array.isArray(S.classes)){const c=demo();S={classes:[c],cur:c.id,lastBackup:null}}
+if(!cls()&&S.classes[0])S.cur=S.classes[0].id;
+
+/* ---------- helpers ---------- */
+function cls(){return S.classes.find(c=>c.id===S.cur)}
+function stu(id){const c=cls();return c&&c.students.find(s=>s.id===id)}
+function sortStu(a){return a.slice().sort((x,y)=>(x.last||'').localeCompare(y.last||'','de')||(x.first||'').localeCompare(y.first||'','de'))}
+function gradeOf(c,sid,d){const g=c.grades.find(x=>x.sid===sid&&x.d===d);return g?g.g:null}
+function gradesOfStu(c,sid){return c.grades.filter(g=>g.sid===sid).sort((a,b)=>b.d.localeCompare(a.d))}
+function avgOf(c,sid){const g=c.grades.filter(x=>x.sid===sid&&isNum(x.g));return g.length?g.reduce((s,x)=>s+x.g,0)/g.length:null}
+function initials(s){return ((s.first||'')[0]||'')+((s.last||'')[0]||'')||'?'}
+function avatar(s,size){return `<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${s.photo?`<img src="${s.photo}" alt="">`:esc(initials(s).toUpperCase())}</div>`}
+function fullName(s){return ((s.first||'')+' '+(s.last||'')).trim()||'Ohne Namen'}
+function placedIds(c){return new Set(Object.values(c.seats))}
+function trimSeats(c){for(const k of Object.keys(c.seats)){const [r,col]=k.split('-').map(Number);if(r>=c.rows||col>=c.cols||!c.students.some(s=>s.id===c.seats[k]))delete c.seats[k]}}
+function autoPlace(c){const placed=placedIds(c);const free=[];for(let r=0;r<c.rows;r++)for(let k=0;k<c.cols;k++){if(!c.seats[r+'-'+k])free.push(r+'-'+k)}
+  let n=0;for(const s of c.students){if(!placed.has(s.id)&&free.length){c.seats[free.shift()]=s.id;n++}}return n}
+
+function toast(msg,undo){$('#toastMsg').textContent=msg;undoFn=undo||null;$('#undoBtn').style.display=undo?'':'none';const t=$('#toast');t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('show');undoFn=null},undo?4500:2600)}
+function openSheet(html){const o=$('#sheet');o.innerHTML=`<div class="panel">${html}</div>`;o.classList.add('open')}
+function closeSheet(){const o=$('#sheet');o.classList.remove('open');o.innerHTML=''}
+function arm(btn,fn){if(btn.classList.contains('armed')){fn();return}const old=btn.textContent;btn.classList.add('armed');btn.textContent='Wirklich? Nochmal tippen';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('armed');btn.textContent=old}},3000)}
+
+/* ---------- render ---------- */
+function render(){
+  const sel1=$('#classSel');
+  sel1.innerHTML=S.classes.map(c=>`<option value="${c.id}" ${c.id===S.cur?'selected':''}>${esc(c.name)}</option>`).join('')+`<option value="__new">＋ Neue Klasse …</option>`;
+  $('#dateIn').value=curDate;
+  const sb=$('#saveBtn');const due=unsaved();sb.classList.toggle('due',due);sb.textContent=due?'Sichern!':(S.lastBackup?'Gesichert ✓':'Sichern');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const m=$('#main');
+  if(view==='plan')m.innerHTML=renderPlan();
+  else if(view==='list')m.innerHTML=renderList();
+  else m.innerHTML=renderSettings();
+}
+
+function unsaved(){return !!S.lastChange&&(!S.lastBackup||S.lastChange>S.lastBackup)}
+function banners(){
+  let h='';
+  if(!storageOk)h+=`<div class="banner err"><b>Achtung:</b> Der Browser lässt hier gerade nicht speichern. Bitte unter „Klassen &amp; Daten“ eine Sicherung herunterladen.</div>`;
+  const hasGrades=S.classes.some(c=>c.grades.length);
+  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  const notToday=!S.lastBackup||new Date(S.lastBackup).toDateString()!==new Date().toDateString();
+  if(unsaved()&&notToday)h+=`<div class="banner warn"><span><b>Heute noch nicht gesichert.</b> ${days==null?'Es gibt noch gar keine Sicherung.':'Letzte Sicherung vor '+(days===0?'weniger als einem Tag':days===1?'1 Tag':days+' Tagen')+'.'} Die Daten liegen nur auf diesem Gerät.</span><span class="spacer"></span><button class="btn small" data-act="dlJson">Jetzt sichern</button></div>`;
+  if(curDate!==todayStr())h+=`<div class="banner date"><span>Du benotest für den <b>${dLong(curDate)}</b> (nicht heute).</span><span class="spacer"></span><button class="btn small" data-act="toToday">Zurück zu heute</button></div>`;
+  return h;
+}
+
+function seatHtml(c,k,byId,day){
+  const sid=c.seats[k];const s=sid&&byId[sid];
+  const isSel=sel&&sel.type==='seat'&&sel.k===k;
+  if(!s){
+    const tgt=editMode&&sel?' target':'';
+    return `<button class="seat empty${tgt}${isSel?' sel':''}" data-act="seat" data-k="${k}" aria-label="Freier Platz"></button>`;
+  }
+  const g=day[s.id];const a=avgOf(c,s.id);
+  return `<button class="seat${g?' done':''}${isSel?' sel':''}" data-act="seat" data-k="${k}">
+    ${g?`<div class="today" style="background:${GC[g]};font-size:${g==='NB'?13:17}px">${glab(g)}</div>`:''}
+    ${avatar(s,56)}
+    <div class="nm">${esc(s.first||s.last)}</div>
+    <div class="sub">${esc(s.first?s.last:'')}</div>
+    <div class="avg">Ø ${fmtAvg(a)}</div>
+  </button>`;
+}
+
+function renderPlan(){
+  const c=cls();
+  if(!c)return `<div class="empty-state"><p>Noch keine Klasse angelegt.</p><button class="btn primary" data-act="view" data-v="settings">Klasse anlegen</button></div>`;
+  const byId=Object.fromEntries(c.students.map(s=>[s.id,s]));
+  const day={};c.grades.forEach(g=>{if(g.d===curDate)day[g.sid]=g.g});
+  const placed=placedIds(c);
+  const unplaced=sortStu(c.students.filter(s=>!placed.has(s.id)));
+  const nDone=c.students.filter(s=>isNum(day[s.id])).length;const nAbs=c.students.filter(s=>day[s.id]==='F').length;const nNB=c.students.filter(s=>day[s.id]==='NB').length;
+  let rows=[...Array(c.rows).keys()];if(c.frontBottom)rows.reverse();
+  let grid='';for(const r of rows)for(let k=0;k<c.cols;k++)grid+=seatHtml(c,r+'-'+k,byId,day);
+  const selStu=sel&&(sel.type==='seat'?c.seats[sel.k]:sel.sid);
+  const front=`<div class="front">Tafel / Pult</div>`;
+  return `${banners()}
+  <div class="bar">
+    <div class="info">${curDate===todayStr()?'Heute':dLong(curDate)}: <b>${nDone}</b> von ${c.students.length} benotet${nAbs?` · ${nAbs} fehlen`:''}${nNB?` · ${nNB} nicht bewertbar`:''}</div>
+    <span class="spacer"></span>
+    ${editMode?`<button class="btn ghost" data-act="newStu">＋ Schüler</button>`:''}
+    <button class="btn ${editMode?'green':''}" data-act="edit">${editMode?'Fertig':'Sitzplan bearbeiten'}</button>
+  </div>
+  ${editMode?`<div class="edittools">
+    <div class="stepper">Reihen <button data-act="rows" data-d="-1">−</button><span>${c.rows}</span><button data-act="rows" data-d="1">+</button></div>
+    <div class="stepper">Plätze pro Reihe <button data-act="cols" data-d="-1">−</button><span>${c.cols}</span><button data-act="cols" data-d="1">+</button></div>
+    <button class="btn ghost small" data-act="flip">Tafel ${c.frontBottom?'nach oben':'nach unten'}</button>
+    ${selStu?`<span class="spacer"></span><button class="btn small" data-act="details" data-sid="${selStu}">Name / Foto</button>${sel.type==='seat'?`<button class="btn small ghost" data-act="unseat">Vom Platz nehmen</button>`:''}`:''}
+  </div>
+  <p class="hint">Platz antippen, dann zweiten Platz antippen → tauschen bzw. verschieben. Schüler „ohne Platz“ antippen, dann einen Platz wählen.</p>`:''}
+  <div class="board">
+    ${c.frontBottom?'':front}
+    <div class="grid" style="grid-template-columns:repeat(${c.cols},minmax(0,1fr))">${grid}</div>
+    ${c.frontBottom?front:''}
+  </div>
+  ${unplaced.length?`<div class="tray"><h3>Ohne Platz (${unplaced.length})</h3><div class="trayList">${unplaced.map(s=>{const g=day[s.id];return `<button class="chipStu${sel&&sel.type==='tray'&&sel.sid===s.id?' sel':''}" data-act="tray" data-sid="${s.id}">${avatar(s,36)}<span>${esc(fullName(s))}</span>${g?`<span class="gchip" style="background:${GC[g]}">${glab(g)}</span>`:''}</button>`}).join('')}</div></div>`:''}
+  ${c.students.length===0?`<div class="empty-state"><p>Diese Klasse hat noch keine Schüler.</p><button class="btn primary" data-act="view" data-v="settings">Schülerliste einfügen</button></div>`:''}`;
+}
+
+let listSort='name';
+function renderList(){
+  const c=cls();if(!c)return `<div class="empty-state">Noch keine Klasse.</div>`;
+  let st=sortStu(c.students);
+  if(listSort==='avg')st.sort((a,b)=>(avgOf(c,a.id)??9)-(avgOf(c,b.id)??9));
+  if(listSort==='count')st.sort((a,b)=>gradesOfStu(c,a.id).length-gradesOfStu(c,b.id).length);
+  const ng=c.grades.filter(x=>isNum(x.g));const all=ng.length?ng.reduce((s,x)=>s+x.g,0)/ng.length:null;
+  const lessons=new Set(c.grades.map(g=>g.d)).size;
+  return `${banners()}<div class="card">
+  <div class="bar"><h2 style="margin:0">${esc(c.name)}</h2><span class="spacer"></span>
+    <select class="inp" id="listSort" style="width:auto"><option value="name" ${listSort==='name'?'selected':''}>nach Name</option><option value="avg" ${listSort==='avg'?'selected':''}>nach Schnitt</option><option value="count" ${listSort==='count'?'selected':''}>nach Anzahl Noten</option></select>
+    <button class="btn" data-act="dlCsv">Als Excel-Tabelle (CSV)</button></div>
+  <p class="muted">${lessons} Stunden mit Noten · Klassenschnitt ${fmtAvg(all)} · Zeile antippen für Details</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Schüler</th><th>Letzte Noten</th><th>Anzahl</th><th>Ø</th></tr></thead><tbody>
+  ${st.map(s=>{const h=gradesOfStu(c,s.id);const a=avgOf(c,s.id);return `<tr class="click" data-act="details" data-sid="${s.id}">
+    <td><div class="who">${avatar(s,38)}<span>${esc(s.last)}${s.last&&s.first?', ':''}${esc(s.first)}</span></div></td>
+    <td><div class="chips">${h.slice(0,10).map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div></td>
+    <td>${h.filter(x=>isNum(x.g)).length}</td>
+    <td><span class="avgBadge" style="background:${avgColor(a)}">${fmtAvg(a)}</span></td></tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+
+function renderSettings(){
+  const c=cls();
+  const last=S.lastBackup?new Date(S.lastBackup).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'noch nie';
+  return `${banners()}
+  <div class="card"><h2>Klassen</h2>
+    ${S.classes.map(k=>`<div class="clsRow"><input class="inp clsName" data-id="${k.id}" value="${esc(k.name)}"><span class="muted">${k.students.length} Schüler</span>
+      <button class="btn small ${k.id===S.cur?'green':''}" data-act="openCls" data-id="${k.id}">${k.id===S.cur?'aktiv':'öffnen'}</button>
+      <button class="btn small danger" data-act="delCls" data-id="${k.id}">Löschen</button></div>`).join('')}
+    <div class="clsRow"><input class="inp" id="newCls" placeholder="z. B. TG 11/2 Physik"><button class="btn primary" data-act="addCls">Klasse anlegen</button></div>
+  </div>
+  ${c?`<div class="card"><h2>Schüler in „${esc(c.name)}“ einfügen</h2>
+    <p>Namen einfach hier reinkopieren, eine Zeile pro Schüler. Geht z. B. so: <code>Müller, Anna</code> oder <code>Anna Müller</code> oder direkt aus Excel/WebUntis-Export kopiert (Spalten „Name“ und „Vorname“ werden erkannt).</p>
+    <textarea id="imp" placeholder="Müller, Anna&#10;Schmidt, Ben&#10;…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-act="import">Einfügen</button></div>
+  </div>
+  <div class="card"><h2>Fotos</h2>
+    <p>Einzelnes Foto: im Sitzplan oder in der Übersicht auf den Schüler → „Name / Foto“. <br>Viele auf einmal: Dateien auswählen, deren Dateiname den Nachnamen enthält (z. B. <code>mueller_anna.jpg</code>). Die Fotos werden verkleinert und nur auf diesem Gerät gespeichert.</p>
+    <span class="btn filebtn">Fotos auswählen …<input type="file" id="bulkIn" accept="image/*" multiple></span>
+  </div>`:''}
+  <div class="card"><h2>Sicherung</h2>
+    <p>Alle Daten (Klassen, Sitzpläne, Noten, Fotos) bleiben <b>nur in diesem Browser auf diesem Gerät</b> – nichts geht in eine Cloud. Darum regelmäßig eine Sicherungsdatei speichern; damit kannst du auch auf ein anderes Gerät umziehen.</p>
+    <p class="muted">Letzte Sicherung: ${last}</p>
+    <div class="row"><button class="btn primary" data-act="dlJson">Sicherung speichern</button>
+    <span class="btn filebtn">Datei laden …<input type="file" id="jsonIn"></span>
+    ${c?`<button class="btn" data-act="dlCsv">Noten „${esc(c.name)}“ als CSV</button>`:''}</div>
+  </div>`;
+}
+
+/* ---------- sheets ---------- */
+function openGrade(sid){
+  const c=cls(),s=stu(sid);if(!s)return;
+  const cur=gradeOf(c,sid,curDate);const h=gradesOfStu(c,sid);const a=avgOf(c,sid);
+  openSheet(`<div class="shHead">${avatar(s,64)}<div><div class="shName">${esc(fullName(s))}</div><div class="muted">Ø ${fmtAvg(a)} · ${h.filter(x=>isNum(x.g)).length} Noten · ${curDate===todayStr()?'heute':dLong(curDate)}</div></div><button class="x" data-act="close" aria-label="Schließen">✕</button></div>
+  <div class="gbtns">${[1,2,3,4,5,6].map(g=>`<button class="gbtn${cur===g?' on':''}" style="background:${GC[g]}" data-act="grade" data-sid="${sid}" data-g="${g}">${g}</button>`).join('')}<button class="gbtn absent${cur==='F'?' on':''}" data-act="grade" data-sid="${sid}" data-g="F">Fehlt</button><button class="gbtn absent nb${cur==='NB'?' on':''}" data-act="grade" data-sid="${sid}" data-g="NB">Nicht bewertbar</button></div>
+  <div class="row">${cur?`<button class="btn ghost" data-act="clearGrade" data-sid="${sid}">Note von ${curDate===todayStr()?'heute':dShort(curDate)} löschen</button>`:''}<button class="btn ghost" data-act="details" data-sid="${sid}">Alle Noten / Foto</button></div>
+  ${h.length?`<div class="hist">${h.slice(0,14).map(x=>`<span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}<small>${dShort(x.d)}</small></span>`).join('')}</div>`:''}`);
+}
+function openDetails(sid){
+  const c=cls(),s=stu(sid);if(!s)return;
+  const h=gradesOfStu(c,sid);const a=avgOf(c,sid);
+  openSheet(`<div class="shHead">${avatar(s,72)}<div><div class="shName">${esc(fullName(s))}</div><div class="muted">Ø ${fmtAvg(a)} · ${h.filter(x=>isNum(x.g)).length} Noten</div></div><button class="x" data-act="close" aria-label="Schließen">✕</button></div>
+  <div class="row"><div class="field"><label>Vorname</label><input class="nameIn" data-sid="${sid}" data-f="first" value="${esc(s.first)}"></div>
+  <div class="field"><label>Nachname</label><input class="nameIn" data-sid="${sid}" data-f="last" value="${esc(s.last)}"></div></div>
+  <div class="row"><span class="btn filebtn">${s.photo?'Foto ändern':'Foto hinzufügen'}<input type="file" class="photoIn" data-sid="${sid}" accept="image/*"></span>
+  ${s.photo?`<button class="btn ghost" data-act="rmPhoto" data-sid="${sid}">Foto entfernen</button>`:''}</div>
+  <h3 style="margin:18px 0 4px;font-size:16px">Noten</h3>
+  ${h.length?h.map(x=>`<div class="gl"><span>${dLong(x.d)}</span><span class="row"><span class="gchip" style="background:${GC[x.g]}">${glab(x.g)}</span><button class="btn small ghost" data-act="delGrade" data-sid="${sid}" data-d="${x.d}">✕</button></span></div>`).join(''):'<p class="muted">Noch keine Noten.</p>'}
+  <div class="row" style="margin-top:18px"><button class="btn danger" data-act="delStu" data-sid="${sid}">Schüler aus Klasse löschen</button></div>`);
+}
+
+/* ---------- actions ---------- */
+function setGrade(sid,g){
+  const c=cls();const i=c.grades.findIndex(x=>x.sid===sid&&x.d===curDate);const prev=i>=0?c.grades[i].g:null;const d=curDate;
+  if(i>=0)c.grades[i].g=g;else c.grades.push({sid,d,g});
+  save();closeSheet();render();
+  const s=stu(sid);
+  toast(`${s.first||s.last}: ${g==='F'?'fehlt':g==='NB'?'nicht bewertbar':g}`,()=>{const j=c.grades.findIndex(x=>x.sid===sid&&x.d===d);if(prev==null){if(j>=0)c.grades.splice(j,1)}else if(j>=0)c.grades[j].g=prev;save();render()});
+}
+
+async function offerFile(filename,data,label){
+  const type=filename.endsWith('.csv')?'text/csv':'application/json';
+  let file=null;try{file=new File([data],filename,{type})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:filename});return true}
+    catch(e){if(e&&e.name==='AbortError')return false}
+  }
+  try{const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return true}catch(e){}
+  openSheet(`<div class="shHead"><div class="shName">${esc(label)}</div><button class="x" data-act="close">✕</button></div>
+   <p>Speichern geht hier gerade nicht. Du kannst den Inhalt kopieren und in eine Datei (${esc(filename)}) einfügen.</p>
+   <textarea id="copyTa" readonly style="min-height:200px">${esc(data.length>200000?data.slice(0,200000)+'\n…(gekürzt)':data)}</textarea>
+   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="copyTa">Kopieren</button></div>`);
+  window.__copyData=data;return false;
+}
+function backupJson(){return JSON.stringify({app:'mitarbeitsnoten',v:1,exported:new Date().toISOString(),data:S})}
+function csvOf(c){
+  const dates=[...new Set(c.grades.map(g=>g.d))].sort();
+  const head=['Nachname','Vorname',...dates.map(dLong),'Anzahl','Schnitt'];
+  const rows=sortStu(c.students).map(s=>{const n=c.grades.filter(g=>g.sid===s.id&&isNum(g.g)).length;const a=avgOf(c,s.id);return [s.last,s.first,...dates.map(d=>{const g=gradeOf(c,s.id,d);return g==='F'?'fehlt':g==='NB'?'n.b.':(g||'')}),n,a==null?'':fmtAvg(a)]});
+  return '﻿'+[head,...rows].map(r=>r.map(v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+}
+const safeName=s=>s.replace(/[^\wäöüÄÖÜß\- ]+/g,'').trim().replace(/\s+/g,'_')||'Klasse';
+
+function parseNames(txt){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return[];
+  const split=l=>(/[\t;]/.test(l)?l.split(/[\t;]/):l.split(',')).map(x=>x.trim().replace(/^"|"$/g,'').trim());
+  let iL=-1,iF=-1,start=0;const h=split(lines[0]).map(x=>x.toLowerCase());
+  if(h.some(x=>/^(nach|familien|vor|schüler)?name$|nachname|vorname|first|last/.test(x))){
+    iF=h.findIndex(x=>/vorname|first/.test(x));
+    iL=h.findIndex(x=>/nachname|familienname|last/.test(x));
+    if(iL<0)iL=h.findIndex((x,i)=>/name/.test(x)&&i!==iF);
+    start=1;
+  }
+  const out=[];
+  for(const l of lines.slice(start)){
+    const f=split(l);
+    if(iL>=0){out.push({last:f[iL]||'',first:iF>=0?(f[iF]||''):''});continue}
+    if(f.length>=2&&f[1]){out.push({last:f[0],first:f[1]});continue}
+    const p=f[0].split(/\s+/);
+    if(p.length>1)out.push({first:p.slice(0,-1).join(' '),last:p[p.length-1]});else out.push({first:p[0],last:''});
+  }
+  return out.filter(x=>x.first||x.last);
+}
+const normA=s=>(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const normB=s=>(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+function fileToThumb(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const s=Math.min(img.naturalWidth,img.naturalHeight);const cv=document.createElement('canvas');cv.width=cv.height=220;
+    const x=cv.getContext('2d');x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)*0.3,s,s,0,0,220,220);URL.revokeObjectURL(url);res(cv.toDataURL('image/jpeg',0.78))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Bild nicht lesbar'))};img.src=url})}
+
+document.addEventListener('click',async e=>{
+  if(e.target.id==='sheet'){closeSheet();return}
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;const c=cls();const sid=t.dataset.sid;
+  switch(a){
+    case 'view':view=t.dataset.v;editMode=false;sel=null;render();window.scrollTo(0,0);break;
+    case 'close':closeSheet();break;
+    case 'toToday':curDate=todayStr();render();break;
+    case 'edit':editMode=!editMode;sel=null;render();break;
+    case 'seat':{
+      const k=t.dataset.k;
+      if(!editMode){if(c.seats[k])openGrade(c.seats[k]);break}
+      if(!sel){if(c.seats[k])sel={type:'seat',k};}
+      else if(sel.type==='seat'){if(sel.k!==k){const A=c.seats[sel.k],B=c.seats[k];if(B)c.seats[sel.k]=B;else delete c.seats[sel.k];if(A)c.seats[k]=A;else delete c.seats[k];save()}sel=null}
+      else if(sel.type==='tray'){const B=c.seats[k];c.seats[k]=sel.sid;sel=null;save();void B}
+      render();break}
+    case 'tray':
+      if(!editMode){openGrade(sid);break}
+      sel=(sel&&sel.type==='tray'&&sel.sid===sid)?null:{type:'tray',sid};render();break;
+    case 'unseat':if(sel&&sel.type==='seat'){delete c.seats[sel.k];sel=null;save();render()}break;
+    case 'rows':c.rows=Math.min(12,Math.max(1,c.rows+Number(t.dataset.d)));trimSeats(c);save();render();break;
+    case 'cols':c.cols=Math.min(12,Math.max(1,c.cols+Number(t.dataset.d)));trimSeats(c);save();render();break;
+    case 'flip':c.frontBottom=!c.frontBottom;save();render();break;
+    case 'newStu':{const s={id:uid(),first:'',last:'',photo:''};c.students.push(s);autoPlace(c);save();render();openDetails(s.id);break}
+    case 'grade':setGrade(sid,(t.dataset.g==='F'||t.dataset.g==='NB')?t.dataset.g:Number(t.dataset.g));break;
+    case 'clearGrade':{const i=c.grades.findIndex(x=>x.sid===sid&&x.d===curDate);if(i>=0){const old=c.grades.splice(i,1)[0];save();closeSheet();render();toast('Note gelöscht',()=>{c.grades.push(old);save();render()})}break}
+    case 'details':sel=editMode?sel:null;openDetails(sid);break;
+    case 'delGrade':{const i=c.grades.findIndex(x=>x.sid===sid&&x.d===t.dataset.d);if(i>=0){c.grades.splice(i,1);save();render();openDetails(sid)}break}
+    case 'rmPhoto':{const s=stu(sid);s.photo='';save();render();openDetails(sid);break}
+    case 'delStu':arm(t,()=>{c.students=c.students.filter(s=>s.id!==sid);c.grades=c.grades.filter(g=>g.sid!==sid);trimSeats(c);sel=null;save();closeSheet();render();toast('Schüler gelöscht')});break;
+    case 'undo':if(undoFn){const f=undoFn;undoFn=null;f();$('#toast').classList.remove('show')}break;
+    case 'openCls':S.cur=t.dataset.id;save();render();break;
+    case 'addCls':{const n=$('#newCls').value.trim();if(!n){$('#newCls').focus();break}const k={id:uid(),name:n,rows:5,cols:6,frontBottom:true,students:[],seats:{},grades:[]};S.classes.push(k);S.cur=k.id;save();render();toast('Klasse angelegt – jetzt Namen einfügen');setTimeout(()=>{const i=$('#imp');i&&i.focus()},50);break}
+    case 'delCls':arm(t,()=>{S.classes=S.classes.filter(k=>k.id!==t.dataset.id);if(S.cur===t.dataset.id)S.cur=S.classes[0]?S.classes[0].id:null;save();render();toast('Klasse gelöscht')});break;
+    case 'import':{
+      const list=parseNames($('#imp').value);if(!list.length){toast('Keine Namen erkannt');break}
+      const key=s=>normB(s.first)+'|'+normB(s.last);const have=new Set(c.students.map(key));let n=0;
+      for(const p of list){if(have.has(key(p)))continue;c.students.push({id:uid(),first:p.first,last:p.last,photo:''});have.add(key(p));n++}
+      autoPlace(c);save();
+      const unpl=c.students.length-placedIds(c).size;
+      view='plan';render();toast(`${n} Schüler eingefügt`+(unpl?` – ${unpl} ohne Platz (Reihen erhöhen)`:''));break}
+    case 'dlJson':{const ok=await offerFile('Mitarbeitsnoten_Sicherung_'+todayStr()+'.json',backupJson(),'Sicherung');if(ok){S.lastBackup=Date.now();save(true);render();toast('Sicherung gespeichert – am besten in der Nextcloud ablegen')}break}
+    case 'dlCsv':if(c)await offerFile('Mitarbeit_'+safeName(c.name)+'_'+todayStr()+'.csv',csvOf(c),'CSV-Export');break;
+    case 'copyTa':try{await navigator.clipboard.writeText(window.__copyData);toast('Kopiert')}catch(err){const ta=$('#copyTa');ta.select();try{document.execCommand('copy');toast('Kopiert')}catch(e2){toast('Bitte manuell markieren und kopieren')}}break;
+    case 'mergeLoad':if(pendingImport){let n=0;for(const k of pendingImport.classes){const i=S.classes.findIndex(x=>x.name===k.name);if(i>=0)S.classes[i]=k;else S.classes.push(k);S.cur=k.id;n++}
+      if(S.classes.length>1)S.classes=S.classes.filter(x=>!(x.name==='Beispielklasse (Demo)'&&!pendingImport.classes.some(k=>k.id===x.id)));
+      pendingImport=null;save();closeSheet();view='plan';render();toast(n+' Klasse(n) hinzugefügt')}break;
+    case 'confirmLoad':if(pendingImport){S=pendingImport;pendingImport=null;if(!cls()&&S.classes[0])S.cur=S.classes[0].id;S.lastBackup=Date.now();S.lastChange=S.lastBackup;save(true);closeSheet();view='plan';render();toast('Sicherung geladen')}break;
+  }
+});
+
+document.addEventListener('change',async e=>{
+  const t=e.target;const c=cls();
+  if(t.id==='classSel'){if(t.value==='__new'){view='settings';render();setTimeout(()=>$('#newCls')&&$('#newCls').focus(),50);return}S.cur=t.value;sel=null;save();render();return}
+  if(t.id==='dateIn'){curDate=t.value||todayStr();render();return}
+  if(t.id==='listSort'){listSort=t.value;render();return}
+  if(t.classList.contains('clsName')){const k=S.classes.find(x=>x.id===t.dataset.id);if(k&&t.value.trim()){k.name=t.value.trim();save();render()}return}
+  if(t.classList.contains('nameIn')){const s=stu(t.dataset.sid);if(s){s[t.dataset.f]=t.value.trim();save();render()}return}
+  if(t.classList.contains('photoIn')&&t.files[0]){const sid=t.dataset.sid;try{const s=stu(sid);s.photo=await fileToThumb(t.files[0]);save();render();openDetails(sid)}catch(err){toast('Foto konnte nicht gelesen werden')}return}
+  if(t.id==='bulkIn'&&t.files.length){
+    let ok=0,miss=[];
+    for(const f of t.files){const fa=normA(f.name.replace(/\.[^.]+$/,'')),fb=normB(f.name.replace(/\.[^.]+$/,''));
+      let cand=c.students.filter(s=>s.last&&(fa.includes(normA(s.last))||fb.includes(normB(s.last))));
+      if(cand.length>1)cand=cand.filter(s=>s.first&&(fa.includes(normA(s.first))||fb.includes(normB(s.first))));
+      if(cand.length===1){try{cand[0].photo=await fileToThumb(f);ok++}catch(err){miss.push(f.name)}}else miss.push(f.name)}
+    save();render();
+    openSheet(`<div class="shHead"><div class="shName">${ok} Fotos zugeordnet</div><button class="x" data-act="close">✕</button></div>${miss.length?`<p>Nicht zugeordnet (Name nicht eindeutig gefunden):</p><p class="muted">${miss.map(esc).join('<br>')}</p><p>Die kannst du einzeln über den Schüler → „Name / Foto“ setzen.</p>`:'<p>Alles zugeordnet.</p>'}`);
+    return}
+  if(t.id==='jsonIn'&&t.files[0]){
+    try{const j=JSON.parse(await t.files[0].text());const d=j.data||j;if(!Array.isArray(d.classes))throw 0;pendingImport=d;
+      openSheet(`<div class="shHead"><div class="shName">Sicherung laden?</div><button class="x" data-act="close">✕</button></div><p>Die Datei enthält: <b>${d.classes.map(k=>esc(k.name)).join(', ')}</b></p><p>Hinzufügen: Die Klassen kommen zu deinen vorhandenen dazu (gleichnamige werden ersetzt).<br>Alles ersetzen: Alle Daten in der App werden durch die Datei ersetzt – z. B. zum Wiederherstellen einer Sicherung.</p><div class="row"><button class="btn primary" data-act="mergeLoad">Klassen hinzufügen</button><button class="btn danger" data-act="confirmLoad">Alles ersetzen</button><button class="btn ghost" data-act="close">Abbrechen</button></div>`)}
+    catch(err){toast('Das ist keine Mitarbeitsnoten-Datei (.json) – bitte die richtige Datei wählen')}
+    t.value='';return}
+});
+
+render();
+if(fresh)openSheet(`<div class="shHead"><div class="shName">Keine Daten gefunden</div><button class="x" data-act="close">✕</button></div><p>Auf diesem Gerät bzw. in diesem Browser sind noch keine Klassen gespeichert. Wenn du die App schon benutzt hast, lade deine letzte Sicherung (z. B. aus der Nextcloud).</p><div class="row"><span class="btn primary filebtn">Sicherung laden …<input type="file" id="jsonIn"></span><button class="btn ghost" data-act="close">Mit Beispielklasse starten</button></div>`);
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>
