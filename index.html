@@ -136,7 +136,7 @@ textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 (function(){
 'use strict';
 const KEY='mitarbeit_v1';
-const APP_VERSION='2026-12-06b';let updateAvail=false;
+const APP_VERSION='2026-12-06c';let updateAvail=false;
 const GC={1:'#3C7A4E',2:'#78A055',3:'#C29A1E',4:'#D57A2A',5:'#C0523F',6:'#8A2C27',F:'#8A94A3',NB:'#5E6B7D'};
 const glab=g=>g==='NB'?'nb':g;
 const isNum=g=>typeof g==='number';
@@ -298,7 +298,7 @@ function renderSettings(){
   const last=S.lastBackup?new Date(S.lastBackup).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'noch nie';
   return `${banners()}
   <div class="card"><h2>Klassen</h2>
-    ${S.classes.map(k=>`<div class="clsRow"><input class="inp clsName" data-id="${k.id}" value="${esc(k.name)}"><span class="muted">${k.students.length} Schüler</span>
+    ${S.classes.map(k=>`<div class="clsRow"><input class="inp clsName" data-id="${k.id}" value="${esc(k.name)}"><span class="muted">${(st=>`${st.stu} Schüler · ${st.grades} Noten${st.last?' · letzte '+dShort(st.last):''}`)(clsStats(k))}</span>
       <button class="btn small ${k.id===S.cur?'green':''}" data-act="openCls" data-id="${k.id}">${k.id===S.cur?'aktiv':'öffnen'}</button>
       <button class="btn small danger" data-act="delCls" data-id="${k.id}">Löschen</button></div>`).join('')}
     <div class="clsRow"><input class="inp" id="newCls" placeholder="z. B. TG 11/2 Physik"><button class="btn primary" data-act="addCls">Klasse anlegen</button></div>
@@ -402,6 +402,28 @@ function fileToThumb(file){return new Promise((res,rej)=>{const url=URL.createOb
     const x=cv.getContext('2d');x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)*0.3,s,s,0,0,220,220);URL.revokeObjectURL(url);res(cv.toDataURL('image/jpeg',0.78))};
   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Bild nicht lesbar'))};img.src=url})}
 
+function clsStats(k){const g=k.grades.filter(x=>isNum(x.g));const last=k.grades.reduce((m,x)=>x.d>m?x.d:m,'');return {stu:k.students.length,grades:g.length,last}}
+function mergeData(d){
+  const key=s=>normB(s.first)+'|'+normB(s.last);const r={newCls:0,mergedCls:0,newGrades:0,newStu:0,conflicts:0};
+  for(const k of d.classes){
+    const ex=S.classes.find(x=>x.name.trim().toLowerCase()===String(k.name).trim().toLowerCase());
+    if(!ex){const ids=new Set(S.classes.flatMap(c=>c.students.map(s=>s.id)));
+      if(S.classes.some(c=>c.id===k.id))k.id=uid();
+      const map={};k.students.forEach(s=>{if(ids.has(s.id)){const n=uid();map[s.id]=n;s.id=n}});
+      if(Object.keys(map).length){k.grades.forEach(g=>{if(map[g.sid])g.sid=map[g.sid]});for(const q in k.seats)if(map[k.seats[q]])k.seats[q]=map[k.seats[q]]}
+      S.classes.push(k);r.newCls++;r.newGrades+=k.grades.length;continue}
+    r.mergedCls++;const byKey={};ex.students.forEach(s=>byKey[key(s)]=s);const idMap={};
+    for(const s of k.students){let m=byKey[key(s)];
+      if(!m){m={id:uid(),first:s.first,last:s.last,photo:s.photo||''};ex.students.push(m);byKey[key(m)]=m;r.newStu++}
+      else if(!m.photo&&s.photo)m.photo=s.photo;
+      idMap[s.id]=m.id}
+    for(const g of k.grades){const sid=idMap[g.sid];if(!sid)continue;const cur=ex.grades.find(x=>x.sid===sid&&x.d===g.d);
+      if(!cur){ex.grades.push({sid,d:g.d,g:g.g});r.newGrades++}else if(cur.g!==g.g)r.conflicts++}
+    if(!Object.keys(ex.seats).length&&k.seats){for(const q in k.seats)if(idMap[k.seats[q]])ex.seats[q]=idMap[k.seats[q]];ex.rows=k.rows||ex.rows;ex.cols=k.cols||ex.cols}
+    autoPlace(ex)}
+  if(S.classes.length>1)S.classes=S.classes.filter(x=>!(x.name==='Beispielklasse (Demo)'&&!d.classes.some(k=>k.name==='Beispielklasse (Demo)')));
+  if(!cls()&&S.classes[0])S.cur=S.classes[0].id;
+  return r}
 document.addEventListener('click',async e=>{
   if(e.target.id==='sheet'){closeSheet();return}
   const t=e.target.closest('[data-act]');if(!t)return;
@@ -447,9 +469,8 @@ document.addEventListener('click',async e=>{
     case 'dlJson':{const ok=await offerFile('Mitarbeitsnoten_Sicherung_'+todayStr()+'.json',backupJson(),'Sicherung');if(ok){S.lastBackup=Date.now();save(true);render();toast('Sicherung gespeichert – am besten in der Nextcloud ablegen')}break}
     case 'dlCsv':if(c)await offerFile('Mitarbeit_'+safeName(c.name)+'_'+todayStr()+'.csv',csvOf(c),'CSV-Export');break;
     case 'copyTa':try{await navigator.clipboard.writeText(window.__copyData);toast('Kopiert')}catch(err){const ta=$('#copyTa');ta.select();try{document.execCommand('copy');toast('Kopiert')}catch(e2){toast('Bitte manuell markieren und kopieren')}}break;
-    case 'mergeLoad':if(pendingImport){let n=0;for(const k of pendingImport.classes){const i=S.classes.findIndex(x=>x.name===k.name);if(i>=0)S.classes[i]=k;else S.classes.push(k);S.cur=k.id;n++}
-      if(S.classes.length>1)S.classes=S.classes.filter(x=>!(x.name==='Beispielklasse (Demo)'&&!pendingImport.classes.some(k=>k.id===x.id)));
-      pendingImport=null;save();closeSheet();view='plan';render();toast(n+' Klasse(n) hinzugefügt')}break;
+    case 'mergeLoad':if(pendingImport){const r=mergeData(pendingImport);pendingImport=null;save();closeSheet();view='settings';render();
+      openSheet(`<div class="shHead"><div class="shName">Zusammengeführt</div><button class="x" data-act="close">✕</button></div><p>${r.newCls} Klasse(n) neu dazu, ${r.mergedCls} Klasse(n) ergänzt.<br><b>${r.newGrades}</b> Noten neu übernommen, ${r.newStu} Schüler neu.${r.conflicts?`<br>${r.conflicts}× gab es am selben Tag schon eine andere Note – da wurde deine vorhandene Note behalten.`:''}</p><p class="muted">Du kannst jetzt die nächste Sicherung genauso laden. Doppelte Noten werden nicht doppelt gezählt.</p>`)}break;
     case 'confirmLoad':if(pendingImport){S=pendingImport;pendingImport=null;if(!cls()&&S.classes[0])S.cur=S.classes[0].id;S.lastBackup=Date.now();S.lastChange=S.lastBackup;save(true);closeSheet();view='plan';render();toast('Sicherung geladen')}break;
   }
 });
@@ -473,7 +494,12 @@ document.addEventListener('change',async e=>{
     return}
   if(t.id==='jsonIn'&&t.files[0]){
     try{const j=JSON.parse(await t.files[0].text());const d=j.data||j;if(!Array.isArray(d.classes))throw 0;pendingImport=d;
-      openSheet(`<div class="shHead"><div class="shName">Sicherung laden?</div><button class="x" data-act="close">✕</button></div><p>Die Datei enthält: <b>${d.classes.map(k=>esc(k.name)).join(', ')}</b></p><p>Hinzufügen: Die Klassen kommen zu deinen vorhandenen dazu (gleichnamige werden ersetzt).<br>Alles ersetzen: Alle Daten in der App werden durch die Datei ersetzt – z. B. zum Wiederherstellen einer Sicherung.</p><div class="row"><button class="btn primary" data-act="mergeLoad">Klassen hinzufügen</button><button class="btn danger" data-act="confirmLoad">Alles ersetzen</button><button class="btn ghost" data-act="close">Abbrechen</button></div>`)}
+      const ex=j.exported?new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'unbekannt';
+      openSheet(`<div class="shHead"><div class="shName">Datei laden</div><button class="x" data-act="close">✕</button></div>
+      <p class="muted">${esc(t.files[0].name)} · gespeichert am ${ex}</p>
+      <table><thead><tr><th>Klasse</th><th>Schüler</th><th>Noten</th><th>letzte Note</th></tr></thead><tbody>${d.classes.map(k=>{const st=clsStats(k);return `<tr><td><b>${esc(k.name)}</b></td><td>${st.stu}</td><td>${st.grades}</td><td>${st.last?dLong(st.last):'–'}</td></tr>`}).join('')}</tbody></table>
+      <p style="margin-top:14px"><b>Zusammenführen</b> (empfohlen): Klassen und Noten aus der Datei kommen zu deinen dazu. Nichts wird gelöscht, doppelte Noten werden erkannt.<br><b>Alles ersetzen</b>: Die App wird komplett durch die Datei ersetzt.</p>
+      <div class="row"><button class="btn primary" data-act="mergeLoad">Zusammenführen</button><button class="btn danger" data-act="confirmLoad">Alles ersetzen</button><button class="btn ghost" data-act="close">Abbrechen</button></div>`)}
     catch(err){toast('Das ist keine Mitarbeitsnoten-Datei (.json) – bitte die richtige Datei wählen')}
     t.value='';return}
 });
