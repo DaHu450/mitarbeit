@@ -136,7 +136,7 @@ textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 (function(){
 'use strict';
 const KEY='mitarbeit_v1';
-const APP_VERSION='2026-12-06c';let updateAvail=false;
+const APP_VERSION='2026-12-06d';let updateAvail=false;
 const GC={1:'#3C7A4E',2:'#78A055',3:'#C29A1E',4:'#D57A2A',5:'#C0523F',6:'#8A2C27',F:'#8A94A3',NB:'#5E6B7D'};
 const glab=g=>g==='NB'?'nb':g;
 const isNum=g=>typeof g==='number';
@@ -466,7 +466,7 @@ document.addEventListener('click',async e=>{
       autoPlace(c);save();
       const unpl=c.students.length-placedIds(c).size;
       view='plan';render();toast(`${n} Schüler eingefügt`+(unpl?` – ${unpl} ohne Platz (Reihen erhöhen)`:''));break}
-    case 'dlJson':{const ok=await offerFile('Mitarbeitsnoten_Sicherung_'+todayStr()+'.json',backupJson(),'Sicherung');if(ok){S.lastBackup=Date.now();save(true);render();toast('Sicherung gespeichert – am besten in der Nextcloud ablegen')}break}
+    case 'dlJson':{const ok=await offerFile('Mitarbeitsnoten_Sicherung_'+todayStr()+'.json',backupJson(),'Sicherung');if(ok){S.lastBackup=Date.now();save(true);render();(()=>{const nc=S.classes.length,ng=S.classes.reduce((t,c)=>t+c.grades.filter(x=>isNum(x.g)).length,0);openSheet(`<div class="shHead"><div class="shName">Gesichert ✓</div><button class="x" data-act="close">✕</button></div><p>In dieser Sicherung sind <b>alle ${nc} Klassen</b> mit insgesamt <b>${ng} Noten</b>:</p><table><tbody>${S.classes.map(c=>{const st=clsStats(c);return `<tr><td><b>${esc(c.name)}</b></td><td>${st.stu} Schüler</td><td>${st.grades} Noten</td></tr>`}).join('')}</tbody></table>`)})()}break}
     case 'dlCsv':if(c)await offerFile('Mitarbeit_'+safeName(c.name)+'_'+todayStr()+'.csv',csvOf(c),'CSV-Export');break;
     case 'copyTa':try{await navigator.clipboard.writeText(window.__copyData);toast('Kopiert')}catch(err){const ta=$('#copyTa');ta.select();try{document.execCommand('copy');toast('Kopiert')}catch(e2){toast('Bitte manuell markieren und kopieren')}}break;
     case 'mergeLoad':if(pendingImport){const r=mergeData(pendingImport);pendingImport=null;save();closeSheet();view='settings';render();
