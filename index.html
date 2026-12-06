@@ -25,6 +25,7 @@ header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:10px 14
 header select,header input{background:#fff;color:var(--text);border:none;border-radius:10px;padding:9px 10px;min-height:42px;font-size:16px}
 header select{max-width:46vw;font-weight:600}
 #saveBtn{border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700}
+#reloadBtn{border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;width:46px;min-height:42px;font-size:22px;font-weight:700;line-height:1}
 #saveBtn.due{background:#E8A33D;border-color:#E8A33D;color:#1c2733}
 nav{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.12);padding:4px;border-radius:12px}
 nav button{background:none;border:none;color:#fff;padding:8px 14px;border-radius:9px;min-height:38px;font-weight:600;opacity:.85}
@@ -118,6 +119,7 @@ textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 <header>
   <div class="brand">Mitarbeit</div>
   <button id="saveBtn" data-act="dlJson">Sichern</button>
+  <button id="reloadBtn" data-act="reload" aria-label="Aktualisieren" title="Aktualisieren">↻</button>
   <select id="classSel" aria-label="Klasse"></select>
   <input type="date" id="dateIn" aria-label="Datum">
   <nav>
@@ -134,6 +136,7 @@ textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 (function(){
 'use strict';
 const KEY='mitarbeit_v1';
+const APP_VERSION='2026-12-06b';let updateAvail=false;
 const GC={1:'#3C7A4E',2:'#78A055',3:'#C29A1E',4:'#D57A2A',5:'#C0523F',6:'#8A2C27',F:'#8A94A3',NB:'#5E6B7D'};
 const glab=g=>g==='NB'?'nb':g;
 const isNum=g=>typeof g==='number';
@@ -206,6 +209,7 @@ function render(){
 function unsaved(){return !!S.lastChange&&(!S.lastBackup||S.lastChange>S.lastBackup)}
 function banners(){
   let h='';
+  if(updateAvail)h+=`<div class="banner date"><span><b>Neue Version der App verfügbar.</b> Deine Daten bleiben erhalten.</span><span class="spacer"></span><button class="btn small primary" data-act="reload">Jetzt aktualisieren</button></div>`;
   if(!storageOk)h+=`<div class="banner err"><b>Achtung:</b> Der Browser lässt hier gerade nicht speichern. Bitte unter „Klassen &amp; Daten“ eine Sicherung herunterladen.</div>`;
   const hasGrades=S.classes.some(c=>c.grades.length);
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
@@ -405,6 +409,7 @@ document.addEventListener('click',async e=>{
   switch(a){
     case 'view':view=t.dataset.v;editMode=false;sel=null;render();window.scrollTo(0,0);break;
     case 'close':closeSheet();break;
+    case 'reload':t.disabled=true;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload();break;
     case 'toToday':curDate=todayStr();render();break;
     case 'edit':editMode=!editMode;sel=null;render();break;
     case 'seat':{
@@ -476,6 +481,9 @@ document.addEventListener('change',async e=>{
 render();
 if(fresh)openSheet(`<div class="shHead"><div class="shName">Keine Daten gefunden</div><button class="x" data-act="close">✕</button></div><p>Auf diesem Gerät bzw. in diesem Browser sind noch keine Klassen gespeichert. Wenn du die App schon benutzt hast, lade deine letzte Sicherung (z. B. aus der Nextcloud).</p><div class="row"><span class="btn primary filebtn">Sicherung laden …<input type="file" id="jsonIn"></span><button class="btn ghost" data-act="close">Mit Beispielklasse starten</button></div>`);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_VERSION&&!updateAvail){updateAvail=true;render()}}catch(e){}}
+checkUpdate();setInterval(checkUpdate,30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 })();
 </script>
 </body>
